@@ -61,8 +61,9 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
       ]
       // ApiKey__Value and Datadog__ApiKey are NOT here: the wishlist.yml workflow sets them from GitHub secrets.
       // A Bicep redeploy removes them; the next workflow run on main puts them back.
-      // Platform CORS must stay empty: the worker's CorsMiddleware handles it (it can expose X-Correlation-Id).
-      cors: { allowedOrigins: [] }
+      // The Functions host answers browser preflights itself, so it needs the origins too (exact ones only:
+      // it has no single-label wildcard). The worker's CorsMiddleware adds Access-Control-Expose-Headers.
+      cors: { allowedOrigins: filter(map(split(corsAllowedOrigins, ','), o => trim(o)), o => !empty(o) && !contains(o, '*')) }
     }
   }
 }

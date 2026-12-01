@@ -67,3 +67,12 @@ jobs:
           # -o none: az would otherwise print every setting, including secret values.
           az functionapp config appsettings set -g "$RG" -n "$APP" --settings "${settings[@]}" -o none
           echo "Applied ${#settings[@]} settings to $APP"
+
+          # The Functions host answers browser preflights before the worker runs, so platform CORS needs the
+          # same origins. Exact origins only: entries with '*' are skipped (the host has no label wildcard).
+          IFS=',' read -ra wanted <<< "$CORS"
+          exact=(); for o in "${wanted[@]}"; do o="$(echo "$o" | xargs)"; [[ -n "$o" && "$o" != *'*'* ]] && exact+=("$o"); done
+          current=$(az functionapp cors show -g "$RG" -n "$APP" --query "allowedOrigins" -o tsv | tr '\n' ' ')
+          if [ -n "${current// /}" ]; then az functionapp cors remove -g "$RG" -n "$APP" --allowed-origins $current -o none; fi
+          if [ ${#exact[@]} -gt 0 ]; then az functionapp cors add -g "$RG" -n "$APP" --allowed-origins "${exact[@]}" -o none; fi
+          echo "Platform CORS: ${exact[*]:-(none)}"
