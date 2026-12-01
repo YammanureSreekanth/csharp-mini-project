@@ -36,6 +36,8 @@ public class SerilogSetupTests
 
             var ctx = new DefaultHttpContext();
             ctx.Request.Headers[CorrelationIdHandler.HeaderName] = "json-corr-1";
+            ctx.Request.Headers[CorrelationIdHandler.CallPathHeader] = "direct";
+            ctx.Request.Headers[CorrelationIdHandler.UserIdHeader] = "c5";
             await handler.HandleAsync(ctx, () => { downstream.LogInformation("inside function"); return Task.CompletedTask; });
         }
         finally
@@ -51,5 +53,7 @@ public class SerilogSetupTests
         Assert.Equal("test", root.GetProperty("env").GetString());
         Assert.Equal("1.2.3", root.GetProperty("version").GetString());
         Assert.Equal("Information", root.GetProperty("status").GetString());
+        Assert.Equal("direct", root.GetProperty("call_path").GetString());
+        Assert.Equal("c5", root.GetProperty("user_id").GetString());
     }
 }

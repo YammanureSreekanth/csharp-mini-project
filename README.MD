@@ -22,7 +22,7 @@ _A running record of the C# and .NET ground I have actually covered, generated f
   <br><sub>Mr. Stark, am I an Avenger yet?</sub>
 </p>
 
-![concepts](https://img.shields.io/badge/concepts-80_of_94-512BD4) ![C# files](https://img.shields.io/badge/C%23_files-214-0078D4) ![lines](https://img.shields.io/badge/lines-7655-0078D4) ![types](https://img.shields.io/badge/types-283-0078D4) ![app code by me](https://img.shields.io/badge/app_code_by_me-90%25-1BAF7A)
+![concepts](https://img.shields.io/badge/concepts-80_of_94-512BD4) ![C# files](https://img.shields.io/badge/C%23_files-214-0078D4) ![lines](https://img.shields.io/badge/lines-7705-0078D4) ![types](https://img.shields.io/badge/types-284-0078D4) ![app code by me](https://img.shields.io/badge/app_code_by_me-89%25-1BAF7A)
 
 **Progress** `█████████████████░░░` **85%**
 
@@ -50,12 +50,12 @@ What I am working on right now · target to complete **2026-12-01**
 | Project | Files | Lines | Types |
 |---|---:|---:|---:|
 | `Creational` | 69 | 1712 | 118 |
-| `Wishlist.Functions` | 19 | 1169 | 30 |
+| `Wishlist.Functions` | 19 | 1185 | 30 |
 | `Catalog.ConsoleApp` | 31 | 1060 | 32 |
 | `Ecom.MvcWebApp` | 22 | 804 | 26 |
 | `Wishlist.Infrastructure` | 9 | 572 | 9 |
 | `Ecom.WebApiApp` | 12 | 568 | 11 |
-| `Wishlist.Tests` | 3 | 514 | 9 |
+| `Wishlist.Tests` | 3 | 548 | 10 |
 | `ProductCatalog.Infra` | 13 | 390 | 13 |
 | `ProductCatalog.Api` | 7 | 271 | 6 |
 | `ProductCatalog.App.Models` | 8 | 168 | 8 |
@@ -71,17 +71,18 @@ What I am working on right now · target to complete **2026-12-01**
 
 ### Who wrote this code
 
-**90% of the application code is mine** — 5625 of the 6247 lines in it that anyone authored by hand.
+**89% of the application code is mine** — 5570 of the 6235 lines in it that anyone authored by hand.
+A further 55 lines are `dotnet new` template output, which neither I nor an AI wrote.
 
 | Project | Mine | AI | Scaffold | Share authored by me |
 |---|---:|---:|---:|---|
 | `Creational` | 1362 | 0 | 0 | `████████████████████` 100% |
-| `Wishlist.Functions` | 613 | 362 | 0 | `█████████████░░░░░░░` 63% |
+| `Wishlist.Functions` | 613 | 377 | 0 | `████████████░░░░░░░░` 62% |
 | `Catalog.ConsoleApp` | 867 | 0 | 0 | `████████████████████` 100% |
-| `Ecom.MvcWebApp` | 652 | 0 | 0 | `████████████████████` 100% |
-| `Ecom.WebApiApp` | 479 | 0 | 0 | `████████████████████` 100% |
+| `Ecom.MvcWebApp` | 606 | 0 | 46 | `████████████████████` 100% |
+| `Ecom.WebApiApp` | 470 | 0 | 9 | `████████████████████` 100% |
 | `Wishlist.Infrastructure` | 469 | 0 | 0 | `████████████████████` 100% |
-| `Wishlist.Tests` | 153 | 260 | 0 | `███████░░░░░░░░░░░░░` 37% |
+| `Wishlist.Tests` | 153 | 288 | 0 | `███████░░░░░░░░░░░░░` 35% |
 | `ProductCatalog.Infra` | 306 | 0 | 0 | `████████████████████` 100% |
 | `ProductCatalog.Api` | 239 | 0 | 0 | `████████████████████` 100% |
 | `ProductCatalog.App.Models` | 139 | 0 | 0 | `████████████████████` 100% |
@@ -94,7 +95,7 @@ What I am working on right now · target to complete **2026-12-01**
 | `ProductCatalog.UnitTests` | 13 | 0 | 0 | `████████████████████` 100% |
 | `Behavioral` | 1 | 0 | 0 | `████████████████████` 100% |
 | `Structural` | 1 | 0 | 0 | `████████████████████` 100% |
-| **Application total** | **5625** | **622** | **0** | `██████████████████░░` **90%** |
+| **Application total** | **5570** | **665** | **55** | `██████████████████░░` **89%** |
 
 <details>
 <summary>How this is measured, and what is declared</summary>
@@ -597,6 +598,6 @@ _The ground I want to cover for my career in .NET._
 
 </details>
 
-<sub>Last updated 2026-12-01 19:33 UTC</sub>
+<sub>Last updated 2026-12-01 20:25 UTC</sub>
 
 <!-- JOURNEY:END -->

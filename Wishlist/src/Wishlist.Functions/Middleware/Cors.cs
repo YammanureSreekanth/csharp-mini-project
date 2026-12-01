@@ -25,7 +25,7 @@ public sealed class CorsOptions
 /// </summary>
 public sealed class CorsHandler(IOptions<CorsOptions> options) : IHttpHandler
 {
-    private const string AllowedHeaders = "Content-Type, X-Correlation-Id, X-Api-Key";
+    private const string AllowedHeaders = "Content-Type, X-Correlation-Id, X-Api-Key, X-Call-Path, X-User-Id";
     private const string AllowedMethods = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 
     public async Task HandleAsync(HttpContext context, Func<Task> next)
