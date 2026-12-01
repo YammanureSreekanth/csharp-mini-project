@@ -27,6 +27,10 @@
     <PackageReference Include="Azure.Monitor.OpenTelemetry.Exporter" Version="1.7.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.1.1" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.0.7" />
+    <PackageReference Include="Serilog.Expressions" Version="5.1.0" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageReference Include="Serilog.Sinks.Datadog.Logs" Version="0.6.1" />
   </ItemGroup>
 
   <ItemGroup>

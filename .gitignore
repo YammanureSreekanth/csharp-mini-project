@@ -31,3 +31,5 @@ local.settings.json
 # Publish and zip output
 Wishlist/publish/
 Wishlist/app.zip
+# Bicep param file (real folder is Infra/, the rule above uses infra/)
+Wishlist/Infra/main.bicepparam

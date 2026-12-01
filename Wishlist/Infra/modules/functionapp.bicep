@@ -6,6 +6,17 @@ param sqlServerFqdn string
 param sqlDatabaseName string
 param dotnetVersion string = '10.0'
 
+// ---- Datadog / Vercel demo settings ----
+@description('Key Vault holding ApiKey and DatadogApiKey secrets (values set out-of-band).')
+param keyVaultName string
+@description('Comma-separated browser origins allowed by the in-app CORS middleware, e.g. https://my-app.vercel.app,http://localhost:3000')
+param corsAllowedOrigins string = 'http://localhost:3000'
+@description('GET path prefixes callable without X-Api-Key (browser direct path). Writes always need the key.')
+param anonymousGetPrefixes string = '/api/customers/,/api/list/,/api/swagger,/api/openapi'
+param datadogDirectLogs bool = false
+param datadogSite string = 'datadoghq.eu'
+param enableFailEndpoint bool = true
+
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
   name: storageAccountName
 }
@@ -42,7 +53,18 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'AzureWebJobsStorage__accountName', value: storage.name }
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsightsConnectionString }
         { name: 'SqlConnectionString', value: 'Server=tcp:${sqlServerFqdn},1433;Database=${sqlDatabaseName};Authentication=Active Directory Default;Encrypt=True;' }
+        { name: 'Observability__Service', value: 'wishlist-api' }
+        { name: 'Observability__Environment', value: environmentName }
+        { name: 'ApiKey__Value', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=ApiKey)' }
+        { name: 'ApiKey__AnonymousGetPrefixes', value: anonymousGetPrefixes }
+        { name: 'Cors__AllowedOrigins', value: corsAllowedOrigins }
+        { name: 'Datadog__DirectLogs__Enabled', value: string(datadogDirectLogs) }
+        { name: 'Datadog__Site', value: datadogSite }
+        { name: 'Datadog__ApiKey', value: '@Microsoft.KeyVault(VaultName=${keyVaultName};SecretName=DatadogApiKey)' }
+        { name: 'Demo__EnableFailEndpoint', value: string(enableFailEndpoint) }
       ]
+      // Platform CORS must stay empty: the worker's CorsMiddleware handles it (it can expose X-Correlation-Id).
+      cors: { allowedOrigins: [] }
     }
   }
 }

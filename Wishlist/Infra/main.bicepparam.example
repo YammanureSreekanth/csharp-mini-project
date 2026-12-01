@@ -1,0 +1,10 @@
+using './main.bicep'
+
+// Copy to main.bicepparam (gitignored) and fill in. No secrets go here.
+param sqlAdminLogin = '<you@yourtenant.onmicrosoft.com>'
+param sqlAdminObjectId = '<your Entra object id>'
+
+// Demo settings
+param corsAllowedOrigins = 'https://<your-vercel-project>.vercel.app,https://<your-vercel-project>-*-<your-team>.vercel.app,http://localhost:3000'
+param datadogDirectLogs = true
+param datadogSite = 'datadoghq.eu'

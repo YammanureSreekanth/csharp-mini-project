@@ -182,3 +182,14 @@ Deletes everything, including all data. Rebuild = steps 2–5.
   `list-flexconsumption-locations` before assuming it still holds.
 - Pipeline doesn't run steps 3–4 (SQL) automatically — see
   `docs/GITHUB-WORKFLOWS.md`.
+## Vercel + Datadog demo additions (branch `feat/datadog-demo`)
+
+The API is also the backend for [vercel-dotnet-datadog-demo](https://github.com/YammanureSreekanth/vercel-dotnet-datadog-demo); its README has the full step-by-step setup.
+
+- **Worker middleware** (`src/Wishlist.Functions/Middleware`), in order: CORS → CorrelationId (`X-Correlation-Id` read/generated, echoed, logging scope `correlation_id`) → global exception handler (ProblemDetails) → API key (`X-Api-Key`; `/api/health` and `ApiKey__AnonymousGetPrefixes` GETs skip it; fails closed).
+- **New endpoints**: `GET /api/health` (doesn't touch SQL), `GET /api/fail` (throws; `Demo__EnableFailEndpoint`), and an `OPTIONS /api/{*path}` catch-all so CORS preflights reach the worker.
+- **Serilog**: flat JSON to the console, plus a direct Datadog sink when `Datadog__DirectLogs__Enabled=true`. Properties: `correlation_id`, `service`, `env`, `version`. Existing App Insights logging is unchanged.
+- **Key Vault** (`Infra/modules/keyvault.bicep`): secrets `ApiKey` and `DatadogApiKey`, read through app-setting Key Vault references. Set values with `az keyvault secret set`, then restart the app.
+- ⚠️ **Breaking:** writes (POST/PATCH/DELETE) now need `X-Api-Key`. The smoke test in step 7 needs `-H "X-Api-Key: …"` on the POST.
+- ⚠️ Keep the portal **CORS** list empty; the app handles CORS itself so it can expose `X-Correlation-Id`.
+- `local.settings.example.json` lists every setting; `Dockerfile` runs the API in a container without Core Tools.
