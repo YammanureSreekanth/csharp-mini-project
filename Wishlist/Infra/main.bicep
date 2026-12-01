@@ -13,7 +13,6 @@ param datadogDirectLogs bool = false
 @allowed(['datadoghq.eu', 'datadoghq.com', 'us3.datadoghq.com', 'us5.datadoghq.com', 'ap1.datadoghq.com'])
 param datadogSite string = 'datadoghq.eu'
 
-var keyVaultName = 'kv-wishlist-${environmentName}-${take(uniqueString(subscription().id, rg.name), 6)}'
 
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
   name: 'rg-wishlist-${environmentName}'
@@ -53,24 +52,11 @@ module functionApp 'modules/functionapp.bicep' = {
     appInsightsConnectionString: monitoring.outputs.appInsightsConnectionString
     sqlServerFqdn: sql.outputs.serverFqdn
     sqlDatabaseName: sql.outputs.databaseName
-    keyVaultName: keyVaultName
     corsAllowedOrigins: corsAllowedOrigins
     datadogDirectLogs: datadogDirectLogs
     datadogSite: datadogSite
   }
 }
 
-module keyVault 'modules/keyvault.bicep' = {
-  name: 'keyvault'
-  scope: rg
-  params: {
-    location: location
-    name: keyVaultName
-    appPrincipalId: functionApp.outputs.principalId
-    adminUserObjectId: sqlAdminObjectId
-  }
-}
-
 output functionAppName string = functionApp.outputs.appName
 output functionPrincipalId string = functionApp.outputs.principalId
-output keyVaultName string = keyVault.outputs.name
