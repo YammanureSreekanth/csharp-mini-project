@@ -22,9 +22,9 @@ _A running record of the C# and .NET ground I have actually covered, generated f
   <br><sub>Mr. Stark, am I an Avenger yet?</sub>
 </p>
 
-![concepts](https://img.shields.io/badge/concepts-76_of_94-512BD4) ![C# files](https://img.shields.io/badge/C%23_files-205-0078D4) ![lines](https://img.shields.io/badge/lines-6918-0078D4) ![types](https://img.shields.io/badge/types-259-0078D4) ![app code by me](https://img.shields.io/badge/app_code_by_me-100%25-1BAF7A)
+![concepts](https://img.shields.io/badge/concepts-80_of_94-512BD4) ![C# files](https://img.shields.io/badge/C%23_files-214-0078D4) ![lines](https://img.shields.io/badge/lines-7653-0078D4) ![types](https://img.shields.io/badge/types-283-0078D4) ![app code by me](https://img.shields.io/badge/app_code_by_me-90%25-1BAF7A)
 
-**Progress** `████████████████░░░░` **81%**
+**Progress** `█████████████████░░░` **85%**
 
 
 📊 **[Full dashboard with charts and timeline](https://yammanuresreekanth.github.io/csharp-mini-project/)**
@@ -50,14 +50,14 @@ What I am working on right now · target to complete **2026-12-01**
 | Project | Files | Lines | Types |
 |---|---:|---:|---:|
 | `Creational` | 69 | 1712 | 118 |
+| `Wishlist.Functions` | 19 | 1167 | 30 |
 | `Catalog.ConsoleApp` | 31 | 1060 | 32 |
 | `Ecom.MvcWebApp` | 22 | 804 | 26 |
-| `Wishlist.Functions` | 12 | 747 | 14 |
 | `Wishlist.Infrastructure` | 9 | 572 | 9 |
 | `Ecom.WebApiApp` | 12 | 568 | 11 |
+| `Wishlist.Tests` | 3 | 514 | 9 |
 | `ProductCatalog.Infra` | 13 | 390 | 13 |
 | `ProductCatalog.Api` | 7 | 271 | 6 |
-| `Wishlist.Tests` | 1 | 199 | 1 |
 | `ProductCatalog.App.Models` | 8 | 168 | 8 |
 | `ProductCatalog.App` | 5 | 135 | 5 |
 | `Ecom.WebApiApp.Tests` | 1 | 99 | 1 |
@@ -71,20 +71,19 @@ What I am working on right now · target to complete **2026-12-01**
 
 ### Who wrote this code
 
-**100% of the application code is mine** — 5571 of the 5571 lines in it that anyone authored by hand.
-A further 55 lines are `dotnet new` template output, which neither I nor an AI wrote.
+**90% of the application code is mine** — 5625 of the 6245 lines in it that anyone authored by hand.
 
 | Project | Mine | AI | Scaffold | Share authored by me |
 |---|---:|---:|---:|---|
 | `Creational` | 1362 | 0 | 0 | `████████████████████` 100% |
+| `Wishlist.Functions` | 613 | 360 | 0 | `█████████████░░░░░░░` 63% |
 | `Catalog.ConsoleApp` | 867 | 0 | 0 | `████████████████████` 100% |
-| `Ecom.MvcWebApp` | 606 | 0 | 46 | `████████████████████` 100% |
-| `Wishlist.Functions` | 614 | 0 | 0 | `████████████████████` 100% |
-| `Ecom.WebApiApp` | 470 | 0 | 9 | `████████████████████` 100% |
+| `Ecom.MvcWebApp` | 652 | 0 | 0 | `████████████████████` 100% |
+| `Ecom.WebApiApp` | 479 | 0 | 0 | `████████████████████` 100% |
 | `Wishlist.Infrastructure` | 469 | 0 | 0 | `████████████████████` 100% |
+| `Wishlist.Tests` | 153 | 260 | 0 | `███████░░░░░░░░░░░░░` 37% |
 | `ProductCatalog.Infra` | 306 | 0 | 0 | `████████████████████` 100% |
 | `ProductCatalog.Api` | 239 | 0 | 0 | `████████████████████` 100% |
-| `Wishlist.Tests` | 153 | 0 | 0 | `████████████████████` 100% |
 | `ProductCatalog.App.Models` | 139 | 0 | 0 | `████████████████████` 100% |
 | `ProductCatalog.App` | 104 | 0 | 0 | `████████████████████` 100% |
 | `Wishlist.Core` | 86 | 0 | 0 | `████████████████████` 100% |
@@ -95,7 +94,7 @@ A further 55 lines are `dotnet new` template output, which neither I nor an AI w
 | `ProductCatalog.UnitTests` | 13 | 0 | 0 | `████████████████████` 100% |
 | `Behavioral` | 1 | 0 | 0 | `████████████████████` 100% |
 | `Structural` | 1 | 0 | 0 | `████████████████████` 100% |
-| **Application total** | **5571** | **0** | **55** | `████████████████████` **100%** |
+| **Application total** | **5625** | **620** | **0** | `██████████████████░░` **90%** |
 
 <details>
 <summary>How this is measured, and what is declared</summary>
@@ -117,7 +116,7 @@ each declared commit, are on the dashboard under **How this is measured**.
 
 _The ground I want to cover for my career in .NET._
 
-`███████░░░░░░░░░░░░░` **68 of 205 covered** across 15 areas
+`███████░░░░░░░░░░░░░` **72 of 205 covered** across 15 areas
 
 <sub>The long-range picture. Most of it is untouched, which is the point — it shows the scope and where I am in it. Items marked not code-detectable are judgement topics no detector can honestly prove.</sub>
 
@@ -129,14 +128,14 @@ _The ground I want to cover for my career in .NET._
 | Design Patterns in C# | 5/27 | `████░░░░░░░░░░░░░░░░` 19% |
 | Microservices architecture | 0/11 | `░░░░░░░░░░░░░░░░░░░░` 0% |
 | Event-driven architecture and messaging | 0/13 | `░░░░░░░░░░░░░░░░░░░░` 0% |
-| Azure cloud services | 3/10 | `██████░░░░░░░░░░░░░░` 30% |
-| Infrastructure as Code (Bicep) | 12/20 | `████████████░░░░░░░░` 60% |
+| Azure cloud services | 4/10 | `████████░░░░░░░░░░░░` 40% |
+| Infrastructure as Code (Bicep) | 14/20 | `██████████████░░░░░░` 70% |
 | Databases and data modeling | 5/11 | `█████████░░░░░░░░░░░` 45% |
 | Testing and code quality | 3/11 | `█████░░░░░░░░░░░░░░░` 27% |
 | CI/CD and DevOps basics | 5/12 | `████████░░░░░░░░░░░░` 42% |
 | Integrations with external systems | 2/13 | `███░░░░░░░░░░░░░░░░░` 15% |
 | Observability and production readiness | 4/13 | `██████░░░░░░░░░░░░░░` 31% |
-| Security basics | 2/10 | `████░░░░░░░░░░░░░░░░` 20% |
+| Security basics | 3/10 | `██████░░░░░░░░░░░░░░` 30% |
 | AI-assisted development | 1/8 | `██░░░░░░░░░░░░░░░░░░` 12% |
 
 <details>
@@ -151,7 +150,7 @@ _The ground I want to cover for my career in .NET._
 - [x] **Cancellation tokens** <sub>`ProductCatalog/src/ProductCatalog.Api/Functions/Product/CreateProductFunction.cs` +3</sub>
 - [x] **Parallelism** <sub>`DesignPatterns/src/Creational/1_Singleton/Demos/LockedSettingsDemo.cs` +1</sub>
 - [x] **Dependency injection** <sub>`DesignPatterns/src/Creational/3_AbstractFactory/Demos/AbstractFactoryDIDemo.cs` +3</sub>
-- [x] **Configuration** <sub>`csharp-mini-project/Ecom.MvcWebApp/Program.cs` +1</sub>
+- [x] **Configuration** <sub>`Wishlist/src/Wishlist.Functions/Middleware/ApiKey.cs` +3</sub>
 - [x] **Error handling** <sub>`ProductCatalog/src/ProductCatalog.Api/Http.cs` +3</sub>
 - [x] **Logging** <sub>`ProductCatalog/src/ProductCatalog.Api/Functions/Product/CreateProductFunction.cs` +3</sub>
 - [x] **Validation** <sub>`csharp-mini-project/Ecom.MvcWebApp/Controllers/EmployeesController.cs` +3</sub>
@@ -173,14 +172,14 @@ _The ground I want to cover for my career in .NET._
 - [ ] REST API design <sub>judgement — not code-detectable</sub>
 - [x] **Controllers** <sub>`csharp-mini-project/Ecom.MvcWebApp/Controllers/CategoryController.cs` +3</sub>
 - [ ] Minimal APIs
-- [x] **Middleware pipeline** <sub>`csharp-mini-project/Ecom.MvcWebApp/Program.cs` +1</sub>
+- [x] **Middleware pipeline** <sub>`Wishlist/src/Wishlist.Functions/Program.cs` +2</sub>
 - [x] **Custom middleware** <sub>`csharp-mini-project/Ecom.MvcWebApp/Middlewares/RequestLogging.cs` +1</sub>
 - [ ] Authentication
 - [ ] Authorization
 - [x] **Model binding and validation** <sub>`csharp-mini-project/Ecom.MvcWebApp/Controllers/EmployeesController.cs` +1</sub>
 - [ ] API versioning
 - [x] **Swagger / OpenAPI** <sub>`csharp-mini-project/Ecom.WebApiApp/Program.cs`</sub>
-- [x] **Structured error responses** <sub>`csharp-mini-project/Ecom.WebApiApp/Controllers/ProductController.cs`</sub>
+- [x] **Structured error responses** <sub>`Wishlist/src/Wishlist.Functions/Functions/DemoFunctions.cs` +2</sub>
 - [ ] Health checks
 - [ ] Rate limiting
 - [ ] Resilience
@@ -287,7 +286,7 @@ _The ground I want to cover for my career in .NET._
 </details>
 
 <details>
-<summary><b>Azure cloud services</b> — 3/10 · <sub>The services named on the profile.</sub></summary>
+<summary><b>Azure cloud services</b> — 4/10 · <sub>The services named on the profile.</sub></summary>
 
 - [x] **Azure App Service** <sub>`Wishlist/Infra/modules/functionapp.bicep`</sub>
 - [x] **Azure Functions** <sub>`ProductCatalog/src/ProductCatalog.Api/Functions/Product/CreateProductFunction.cs` +3</sub>
@@ -296,21 +295,21 @@ _The ground I want to cover for my career in .NET._
 - [ ] Azure Table Storage
 - [ ] Azure Storage Accounts
 - [x] **Application Insights** <sub>`ProductCatalog/src/ProductCatalog.Api/Program.cs` +2</sub>
-- [ ] Azure Key Vault
+- [x] **Azure Key Vault** <sub>`Wishlist/src/Wishlist.Functions/Middleware/ApiKey.cs` +1</sub>
 - [ ] Azure Monitor <sub>judgement — not code-detectable</sub>
 - [ ] Managed identities
 
 </details>
 
 <details>
-<summary><b>Infrastructure as Code (Bicep)</b> — 12/20 · <sub>Declaring the whole backend, not clicking it together in the portal.</sub></summary>
+<summary><b>Infrastructure as Code (Bicep)</b> — 14/20 · <sub>Declaring the whole backend, not clicking it together in the portal.</sub></summary>
 
 - [x] **Bicep templates** <sub>`Wishlist/Infra/main.bicep` +3</sub>
 - [x] **Resource declarations** <sub>`Wishlist/Infra/main.bicep` +3</sub>
 - [x] **targetScope and resource groups** <sub>`Wishlist/Infra/main.bicep` +3</sub>
 - [x] **Parameters** <sub>`Wishlist/Infra/main.bicep` +3</sub>
-- [ ] Parameter files (.bicepparam)
-- [ ] Decorators — @description, @allowed, @secure
+- [x] **Parameter files (.bicepparam)** <sub>`Wishlist/Infra/main.bicepparam.example`</sub>
+- [x] **Decorators** — @description, @allowed, @secure <sub>`Wishlist/Infra/main.bicep` +2</sub>
 - [ ] Variables and expressions
 - [x] **Modules** — composing templates instead of one long file <sub>`Wishlist/Infra/main.bicep`</sub>
 - [x] **Outputs** <sub>`Wishlist/Infra/main.bicep` +3</sub>
@@ -324,7 +323,7 @@ _The ground I want to cover for my career in .NET._
 - [x] **Environment-specific configuration** — one template, parameterised per environment <sub>`Wishlist/Infra/main.bicep` +3</sub>
 - [ ] Linting and bicep build
 - [ ] Previewing with what-if — see the change before it lands
-- [x] **Deploying from CI** <sub>`.github/workflows/_dotnet-functions.yml`</sub>
+- [x] **Deploying from CI** <sub>`.github/workflows/_dotnet-functions.yml` +1</sub>
 
 </details>
 
@@ -350,7 +349,7 @@ _The ground I want to cover for my career in .NET._
 
 - [x] **xUnit or NUnit** <sub>`ProductCatalog/test/ProductCatalog.ComponentTests/ProductCatalog.ComponentTests.csproj` +3</sub>
 - [x] **Unit tests** <sub>`ProductCatalog/test/ProductCatalog.ComponentTests/UnitTest1.cs` +3</sub>
-- [x] **Mocking** <sub>`Wishlist/tests/Wishlist.Tests/ProductListServiceTests.cs` +3</sub>
+- [x] **Mocking** <sub>`Wishlist/tests/Wishlist.Tests/MiddlewareTests.cs` +3</sub>
 - [ ] Integration testing
 - [ ] Testing APIs <sub>judgement — not code-detectable</sub>
 - [ ] Testing message handlers <sub>judgement — not code-detectable</sub>
@@ -372,7 +371,7 @@ _The ground I want to cover for my career in .NET._
 - [x] **GitHub Actions** <sub>`.github/workflows/_dotnet-functions.yml` +3</sub>
 - [x] **Automated tests in CI** <sub>`.githooks/pre-commit` +2</sub>
 - [ ] Static analysis
-- [x] **Secrets management** <sub>`.github/workflows/_dotnet-functions.yml`</sub>
+- [x] **Secrets management** <sub>`.github/workflows/_dotnet-functions.yml` +3</sub>
 - [ ] Release pipelines <sub>judgement — not code-detectable</sub>
 - [ ] Environment promotion — dev, test, staging, production <sub>judgement — not code-detectable</sub>
 - [ ] Rollback strategies <sub>judgement — not code-detectable</sub>
@@ -403,7 +402,7 @@ _The ground I want to cover for my career in .NET._
 <summary><b>Observability and production readiness</b> — 4/13 · <sub>“It works locally” is not enough.</sub></summary>
 
 - [x] **Structured logging** <sub>`Wishlist/src/Wishlist.Functions/Functions/ProductListFunctions.cs` +3</sub>
-- [x] **Correlation IDs** <sub>`csharp-mini-project/Ecom.MvcWebApp/Controllers/HomeController.cs`</sub>
+- [x] **Correlation IDs** <sub>`Wishlist/src/Wishlist.Functions/Functions/DemoFunctions.cs` +3</sub>
 - [x] **Distributed tracing** <sub>`ProductCatalog/src/ProductCatalog.Api/ProductCatalog.Api.csproj` +3</sub>
 - [ ] Metrics
 - [x] **Application Insights** <sub>`ProductCatalog/src/ProductCatalog.Api/Program.cs` +2</sub>
@@ -419,12 +418,12 @@ _The ground I want to cover for my career in .NET._
 </details>
 
 <details>
-<summary><b>Security basics</b> — 2/10 · <sub>Production awareness, not specialism.</sub></summary>
+<summary><b>Security basics</b> — 3/10 · <sub>Production awareness, not specialism.</sub></summary>
 
 - [ ] OAuth2 / OpenID Connect
 - [ ] JWT tokens
 - [ ] Role-based authorization
-- [ ] Secrets in Key Vault
+- [x] **Secrets in Key Vault** <sub>`Wishlist/src/Wishlist.Functions/Middleware/ApiKey.cs` +1</sub>
 - [ ] Managed identities
 - [x] **HTTPS** <sub>`csharp-mini-project/Ecom.MvcWebApp/Program.cs` +1</sub>
 - [x] **Input validation** <sub>`csharp-mini-project/Ecom.MvcWebApp/Controllers/EmployeesController.cs` +3</sub>
@@ -451,7 +450,7 @@ _The ground I want to cover for my career in .NET._
 ### Concepts covered
 
 <details open>
-<summary><b>C# fundamentals</b> — 9/12</summary>
+<summary><b>C# fundamentals</b> — 10/12</summary>
 
 - [x] **Classes** <sub>`DesignPatterns/src/Creational/1_Singleton/AmbientContext.cs` +5</sub>
 - [x] **Structs** — value types <sub>`csharp-mini-project/Catalog.ConsoleApp/Domain/Structs/Money.cs` +3</sub>
@@ -461,7 +460,7 @@ _The ground I want to cover for my career in .NET._
 - [x] **String interpolation** <sub>`DesignPatterns/src/Creational/1_Singleton/Demos/AmbientContextDemo.cs` +5</sub>
 - [x] **foreach** <sub>`DesignPatterns/src/Creational/2_Factory/Demos/OrderFactoryDemo.cs` +5</sub>
 - [ ] switch
-- [ ] Optional parameters
+- [x] **Optional parameters** <sub>`Wishlist/tests/Wishlist.Tests/MiddlewareTests.cs`</sub>
 - [ ] out parameters
 - [x] **params arrays** <sub>`csharp-mini-project/Catalog.ConsoleApp/Logging/Logger.cs`</sub>
 - [x] **Console I/O** <sub>`DesignPatterns/src/Behavioral/Program.cs` +5</sub>
@@ -473,7 +472,7 @@ _The ground I want to cover for my career in .NET._
 
 - [x] **Interfaces** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodGoF.cs` +5</sub>
 - [x] **Inheritance** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodGoF.cs` +5</sub>
-- [x] **Abstract classes** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodGoF.cs` +3</sub>
+- [x] **Abstract classes** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodGoF.cs` +4</sub>
 - [x] **Abstract members** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodGoF.cs` +1</sub>
 - [x] **Overriding** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodGoF.cs` +5</sub>
 - [ ] virtual members
@@ -506,7 +505,7 @@ _The ground I want to cover for my career in .NET._
 - [x] **Target-typed new** <sub>`DesignPatterns/src/Creational/1_Singleton/AmbientContext.cs` +5</sub>
 - [x] **Collection expressions** <sub>`DesignPatterns/src/Creational/2_Factory/Demos/OrderFactoryDemo.cs` +5</sub>
 - [x] **Primary constructors** <sub>`DesignPatterns/src/Creational/4_Builder/BuilderDirectorGoF.cs` +5</sub>
-- [x] **Tuples** <sub>`DesignPatterns/src/Creational/4_Builder/BuilderDirectorGoF.cs` +1</sub>
+- [x] **Tuples** <sub>`DesignPatterns/src/Creational/4_Builder/BuilderDirectorGoF.cs` +2</sub>
 - [x] **Lambdas** <sub>`DesignPatterns/src/Creational/1_Singleton/Demos/LockedSettingsDemo.cs` +5</sub>
 - [x] **Object initializers** <sub>`DesignPatterns/src/Creational/3_AbstractFactory/AbstractFactoryProvider.cs` +5</sub>
 
@@ -521,28 +520,28 @@ _The ground I want to cover for my career in .NET._
 - [ ] LINQ query syntax
 - [x] **Extension methods** <sub>`DesignPatterns/src/Creational/4_Builder/BuilderFunctional.cs` +3</sub>
 - [x] **Iterators (yield)** <sub>`csharp-mini-project/Catalog.ConsoleApp/Domain/Classes/Category/Category.cs`</sub>
-- [x] **IEnumerable<T>** <sub>`Wishlist/tests/Wishlist.Tests/ProductListServiceTests.cs` +5</sub>
+- [x] **IEnumerable<T>** <sub>`Wishlist/src/Wishlist.Functions/Middleware/ApiKey.cs` +5</sub>
 - [x] **IList<T>** <sub>`csharp-mini-project/Catalog.ConsoleApp/Domain/Classes/Product/BaseProduct.cs`</sub>
 - [x] **IReadOnlyList<T>** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodAsync.cs` +5</sub>
 
 </details>
 
 <details open>
-<summary><b>Errors, resources & async</b> — 11/13</summary>
+<summary><b>Errors, resources & async</b> — 13/13</summary>
 
 - [x] **try / catch** <sub>`ProductCatalog/src/ProductCatalog.Api/Http.cs` +5</sub>
 - [x] **Throwing exceptions** <sub>`DesignPatterns/src/Creational/2_Factory/FactoryMethodRegistry.cs` +5</sub>
 - [x] **Custom exceptions** <sub>`ProductCatalog/src/ProductCatalog.App.Models/Exceptions/ProductNotFoundException.cs` +3</sub>
-- [ ] Exception filters
-- [ ] finally blocks
+- [x] **Exception filters** <sub>`Wishlist/src/Wishlist.Functions/Middleware/ExceptionHandling.cs`</sub>
+- [x] **finally blocks** <sub>`Wishlist/src/Wishlist.Functions/Middleware/CorrelationId.cs` +1</sub>
 - [x] **using / IDisposable** <sub>`DesignPatterns/src/Creational/1_Singleton/Demos/AmbientContextDemo.cs` +5</sub>
 - [x] **Custom attributes** <sub>`csharp-mini-project/Catalog.ConsoleApp/CustomAttributes/InfoAttribute.cs`</sub>
 - [x] **Logging** <sub>`ProductCatalog/src/ProductCatalog.Api/Functions/Product/CreateProductFunction.cs` +5</sub>
 - [x] **async / await** <sub>`DesignPatterns/src/Creational/1_Singleton/Demos/LockedSettingsDemo.cs` +5</sub>
 - [x] **Task / ValueTask** <sub>`DesignPatterns/src/Creational/1_Singleton/Demos/LockedSettingsDemo.cs` +5</sub>
 - [x] **ILogger** <sub>`ProductCatalog/src/ProductCatalog.Api/Functions/Product/CreateProductFunction.cs` +5</sub>
-- [x] **Structured logging** <sub>`Wishlist/src/Wishlist.Functions/Functions/ProductListFunctions.cs` +4</sub>
-- [x] **IDisposable implemented** <sub>`DesignPatterns/src/Creational/1_Singleton/AmbientContext.cs` +4</sub>
+- [x] **Structured logging** <sub>`Wishlist/src/Wishlist.Functions/Functions/ProductListFunctions.cs` +5</sub>
+- [x] **IDisposable implemented** <sub>`DesignPatterns/src/Creational/1_Singleton/AmbientContext.cs` +5</sub>
 
 </details>
 
@@ -563,7 +562,7 @@ _The ground I want to cover for my career in .NET._
 <summary><b>ASP.NET Core</b> — 11/13</summary>
 
 - [x] **Dependency injection** <sub>`DesignPatterns/src/Creational/3_AbstractFactory/Demos/AbstractFactoryDIDemo.cs` +5</sub>
-- [x] **Middleware pipeline** <sub>`csharp-mini-project/Ecom.MvcWebApp/Program.cs` +1</sub>
+- [x] **Middleware pipeline** <sub>`Wishlist/src/Wishlist.Functions/Program.cs` +2</sub>
 - [x] **MVC controllers** <sub>`csharp-mini-project/Ecom.MvcWebApp/Controllers/CategoryController.cs` +5</sub>
 - [x] **MVC routing** <sub>`csharp-mini-project/Ecom.MvcWebApp/Program.cs` +1</sub>
 - [x] **Razor views** <sub>`csharp-mini-project/Ecom.MvcWebApp/Views`</sub>
@@ -588,16 +587,16 @@ _The ground I want to cover for my career in .NET._
 </details>
 
 <details open>
-<summary><b>Tooling & practice</b> — 3/5</summary>
+<summary><b>Tooling & practice</b> — 4/5</summary>
 
 - [x] **Multi-project solution** <sub>`DesignPatterns/DesignPatterns.slnx` +3</sub>
 - [x] **CI with GitHub Actions** <sub>`.github/workflows/_dotnet-functions.yml` +3</sub>
-- [x] **Unit tests** — roadmap <sub>`ProductCatalog/test/ProductCatalog.ComponentTests/UnitTest1.cs` +4</sub>
-- [ ] Docker — roadmap
+- [x] **Unit tests** — roadmap <sub>`ProductCatalog/test/ProductCatalog.ComponentTests/UnitTest1.cs` +5</sub>
+- [x] **Docker** — roadmap <sub>`Wishlist/Dockerfile`</sub>
 - [ ] Deployment — roadmap <sub>planned</sub>
 
 </details>
 
-<sub>Last updated 2026-10-19 08:24 UTC</sub>
+<sub>Last updated 2026-12-01 19:21 UTC</sub>
 
 <!-- JOURNEY:END -->

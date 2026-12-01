@@ -3,6 +3,8 @@ param environmentName string
 param adminLogin string        // your user principal name, e.g. you@domain.com
 param adminObjectId string     // your Entra object id
 param tenantId string = tenant().tenantId
+@description('Azure SQL free offer (monthly vCore-seconds + 32 GB, $0). When the allowance is used up the DB pauses until next month instead of billing.')
+param useFreeOffer bool = true
 
 resource server 'Microsoft.Sql/servers@2023-08-01-preview' = {
   name: 'sql-wishlist-${environmentName}-${uniqueString(resourceGroup().id)}'
@@ -27,7 +29,8 @@ resource db 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   properties: {
     autoPauseDelay: 60          // minutes idle before pausing
     minCapacity: json('0.5')
-    // useFreeLimit: true       // the free offer; verify the property name and availability
+    useFreeLimit: useFreeOffer
+    freeLimitExhaustionBehavior: useFreeOffer ? 'AutoPause' : null
   }
 }
 
