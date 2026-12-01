@@ -191,5 +191,5 @@ The API is also the backend for [vercel-dotnet-datadog-demo](https://github.com/
 - **Serilog**: flat JSON to the console, plus a direct Datadog sink when `Datadog__DirectLogs__Enabled=true`. Properties: `correlation_id`, `service`, `env`, `version`. Existing App Insights logging is unchanged.
 - **Settings and secrets come from GitHub, not from code**: the `app-settings` job in `wishlist.yml` runs after each deploy to `main` and sets the demo app settings. The two secrets come from the `wishlist-dev` environment secrets `WISHLIST_API_KEY` and `DATADOG_API_KEY`. Optional environment variables: `CORS_ALLOWED_ORIGINS`, `DATADOG_DIRECT_LOGS`, `DATADOG_SITE`. A Bicep redeploy removes the secret settings; the next workflow run puts them back.
 - ⚠️ **Breaking:** writes (POST/PATCH/DELETE) now need `X-Api-Key`. The smoke test in step 7 needs `-H "X-Api-Key: …"` on the POST.
-- ⚠️ Keep the portal **CORS** list empty; the app handles CORS itself so it can expose `X-Correlation-Id`.
+- **CORS**: the Functions host answers browser preflights itself, so the workflow sets the portal CORS list to the exact origins from `CORS_ALLOWED_ORIGINS`. The worker middleware adds `Access-Control-Expose-Headers: X-Correlation-Id` on the real responses.
 - `local.settings.example.json` lists every setting; `Dockerfile` runs the API in a container without Core Tools.

@@ -17,9 +17,11 @@ public sealed class CorsOptions
 }
 
 /// <summary>
-/// In-app CORS for the browser's direct path. Done here rather than with the Azure platform CORS setting because the
-/// platform cannot send Access-Control-Expose-Headers, so the browser could not read X-Correlation-Id.
-/// Platform CORS on the Function App must stay EMPTY or it takes over.
+/// In-app CORS for the browser's direct path. It adds Access-Control-Expose-Headers so the browser can read
+/// X-Correlation-Id, which the Azure platform CORS setting cannot do.
+/// In Azure the Functions host answers preflight (OPTIONS) requests itself before the worker runs, so the platform
+/// CORS list must contain the same exact origins (the wishlist workflow sets it). Locally, func start lets
+/// preflights through to this handler.
 /// </summary>
 public sealed class CorsHandler(IOptions<CorsOptions> options) : IHttpHandler
 {
