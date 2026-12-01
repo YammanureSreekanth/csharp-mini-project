@@ -77,6 +77,36 @@ public class CorrelationIdMiddlewareTests
     }
 }
 
+public class CallPathAndUserScopeTests
+{
+    [Fact]
+    public void Known_call_path_and_valid_user_id_go_into_the_scope()
+    {
+        var ctx = new DefaultHttpContext();
+        ctx.Request.Headers[CorrelationIdHandler.CallPathHeader] = "BFF";
+        ctx.Request.Headers[CorrelationIdHandler.UserIdHeader] = "c2";
+
+        var scope = CorrelationIdHandler.ScopeFor(ctx, "corr-1");
+
+        Assert.Equal("corr-1", scope["correlation_id"]);
+        Assert.Equal("bff", scope["call_path"]);
+        Assert.Equal("c2", scope["user_id"]);
+    }
+
+    [Fact]
+    public void Unknown_call_path_and_unsafe_user_id_are_not_trusted()
+    {
+        var ctx = new DefaultHttpContext();
+        ctx.Request.Headers[CorrelationIdHandler.CallPathHeader] = "admin";
+        ctx.Request.Headers[CorrelationIdHandler.UserIdHeader] = "c2 <script>";
+
+        var scope = CorrelationIdHandler.ScopeFor(ctx, "corr-2");
+
+        Assert.Equal("unknown", scope["call_path"]);
+        Assert.False(scope.ContainsKey("user_id"));
+    }
+}
+
 public class ApiKeyMiddlewareTests
 {
     private const string Key = "unit-test-key";

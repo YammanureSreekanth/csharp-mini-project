@@ -13,6 +13,11 @@ public sealed partial class CorrelationIdHandler(ILogger<CorrelationIdHandler> l
 {
     public const string HeaderName = "X-Correlation-Id";
     public const string ItemKey = "correlation_id";
+    /// <summary>Which route the caller used: direct (browser), bff (Next.js route handler) or server (server component).</summary>
+    public const string CallPathHeader = "X-Call-Path";
+    /// <summary>Demo user/customer id for per-user dashboards. Unauthenticated: used for logging only, never for access decisions.</summary>
+    public const string UserIdHeader = "X-User-Id";
+    private static readonly HashSet<string> KnownCallPaths = new(StringComparer.OrdinalIgnoreCase) { "direct", "bff", "server" };
 
     // Accept only short, header-safe ids so a caller cannot inject junk into our logs.
     [GeneratedRegex("^[A-Za-z0-9._:-]{1,128}$")]
@@ -26,6 +31,17 @@ public sealed partial class CorrelationIdHandler(ILogger<CorrelationIdHandler> l
         return ValidId().IsMatch(incoming) ? incoming : Guid.NewGuid().ToString();
     }
 
+    /// <summary>Logging-scope values for this request: correlation_id always, call_path and user_id when valid.</summary>
+    public static Dictionary<string, object> ScopeFor(HttpContext context, string correlationId)
+    {
+        var scope = new Dictionary<string, object> { [ItemKey] = correlationId };
+        string callPath = context.Request.Headers[CallPathHeader].ToString();
+        scope["call_path"] = KnownCallPaths.Contains(callPath) ? callPath.ToLowerInvariant() : "unknown";
+        string userId = context.Request.Headers[UserIdHeader].ToString();
+        if (ValidId().IsMatch(userId)) scope["user_id"] = userId;
+        return scope;
+    }
+
     public async Task HandleAsync(HttpContext context, Func<Task> next)
     {
         string correlationId = Resolve(context);
@@ -33,7 +49,7 @@ public sealed partial class CorrelationIdHandler(ILogger<CorrelationIdHandler> l
         context.Response.Headers[HeaderName] = correlationId;
         Activity.Current?.SetTag(ItemKey, correlationId);
 
-        using (logger.BeginScope(new Dictionary<string, object> { [ItemKey] = correlationId }))
+        using (logger.BeginScope(ScopeFor(context, correlationId)))
         {
             long start = Stopwatch.GetTimestamp();
             try
