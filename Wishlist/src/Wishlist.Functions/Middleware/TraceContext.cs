@@ -90,6 +90,10 @@ public sealed partial class TraceContextHandler(ILogger<TraceContextHandler> log
     [GeneratedRegex("^[A-Za-z0-9._:-]{1,128}$")]
     private static partial Regex SafeValue();
 
+    // A browser Origin: scheme://host[:port], nothing else.
+    [GeneratedRegex("^https?://[A-Za-z0-9.-]{1,200}(:[0-9]{1,5})?$")]
+    private static partial Regex OriginValue();
+
     public static TraceContext? Get(HttpContext context) => context.Items.TryGetValue(ItemKey, out var v) ? v as TraceContext : null;
 
     /// <summary>Continue the incoming trace when its traceparent is valid; otherwise start a new one.</summary>
@@ -113,7 +117,21 @@ public sealed partial class TraceContextHandler(ILogger<TraceContextHandler> log
         return new TraceContext(traceId, spanId, parent, flags);
     }
 
-    /// <summary>Logging-scope values: trace ids always; call_path and user_id from baggage (or legacy headers) when valid.</summary>
+    /// <summary>
+    /// How the request reached the API. Browsers always send <c>Origin</c> on cross-origin calls and page script cannot
+    /// change it, so a request with an Origin is the direct browser path. Server-side callers (BFF, server component)
+    /// send none, so for them the value comes from baggage <c>call_path</c>; anything else is <c>unknown</c>.
+    /// Observability only: non-browser clients can send any header.
+    /// </summary>
+    public static (string CallPath, string Source) CallPathFor(HttpContext context, IReadOnlyDictionary<string, string> baggage)
+    {
+        if (!string.IsNullOrEmpty(context.Request.Headers.Origin.ToString())) return ("direct", "origin");
+        string declared = baggage.GetValueOrDefault("call_path") ?? context.Request.Headers[LegacyCallPathHeader].ToString();
+        if (declared.Equals("direct", StringComparison.OrdinalIgnoreCase)) return ("unknown", "baggage-without-origin");
+        return KnownCallPaths.Contains(declared) ? (declared.ToLowerInvariant(), "baggage") : ("unknown", "none");
+    }
+
+    /// <summary>Logging-scope values: trace ids always; call_path (Origin first, then baggage); user_id and origin when valid.</summary>
     public static Dictionary<string, object> ScopeFor(HttpContext context, TraceContext tc)
     {
         var scope = new Dictionary<string, object>
@@ -125,8 +143,9 @@ public sealed partial class TraceContextHandler(ILogger<TraceContextHandler> log
         if (tc.ParentSpanId is not null) scope["parent_span_id"] = tc.ParentSpanId;
 
         Dictionary<string, string> baggage = W3C.ParseBaggage(context.Request.Headers[W3C.BaggageHeader].ToString());
-        string callPath = baggage.GetValueOrDefault("call_path") ?? context.Request.Headers[LegacyCallPathHeader].ToString();
-        scope["call_path"] = KnownCallPaths.Contains(callPath) ? callPath.ToLowerInvariant() : "unknown";
+        (scope["call_path"], scope["call_path_source"]) = CallPathFor(context, baggage);
+        string origin = context.Request.Headers.Origin.ToString();
+        if (OriginValue().IsMatch(origin)) scope["http_origin"] = origin;
         string userId = baggage.GetValueOrDefault("user_id") ?? context.Request.Headers[LegacyUserIdHeader].ToString();
         if (SafeValue().IsMatch(userId)) scope["user_id"] = userId;
         return scope;
