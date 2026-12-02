@@ -22,7 +22,7 @@ _A running record of the C# and .NET ground I have actually covered, generated f
   <br><sub>Mr. Stark, am I an Avenger yet?</sub>
 </p>
 
-![concepts](https://img.shields.io/badge/concepts-81_of_94-512BD4) ![C# files](https://img.shields.io/badge/C%23_files-214-0078D4) ![lines](https://img.shields.io/badge/lines-7828-0078D4) ![types](https://img.shields.io/badge/types-285-0078D4) ![app code by me](https://img.shields.io/badge/app_code_by_me-88%25-1BAF7A)
+![concepts](https://img.shields.io/badge/concepts-81_of_94-512BD4) ![C# files](https://img.shields.io/badge/C%23_files-214-0078D4) ![lines](https://img.shields.io/badge/lines-7829-0078D4) ![types](https://img.shields.io/badge/types-285-0078D4) ![app code by me](https://img.shields.io/badge/app_code_by_me-88%25-1BAF7A)
 
 **Progress** `█████████████████░░░` **86%**
 
@@ -50,7 +50,7 @@ What I am working on right now · target to complete **2026-12-01**
 | Project | Files | Lines | Types |
 |---|---:|---:|---:|
 | `Creational` | 69 | 1712 | 118 |
-| `Wishlist.Functions` | 19 | 1278 | 32 |
+| `Wishlist.Functions` | 19 | 1279 | 32 |
 | `Catalog.ConsoleApp` | 31 | 1060 | 32 |
 | `Ecom.MvcWebApp` | 22 | 804 | 26 |
 | `Wishlist.Tests` | 3 | 578 | 9 |
@@ -71,13 +71,13 @@ What I am working on right now · target to complete **2026-12-01**
 
 ### Who wrote this code
 
-**88% of the application code is mine** — 5570 of the 6343 lines in it that anyone authored by hand.
+**88% of the application code is mine** — 5570 of the 6344 lines in it that anyone authored by hand.
 A further 55 lines are `dotnet new` template output, which neither I nor an AI wrote.
 
 | Project | Mine | AI | Scaffold | Share authored by me |
 |---|---:|---:|---:|---|
 | `Creational` | 1362 | 0 | 0 | `████████████████████` 100% |
-| `Wishlist.Functions` | 613 | 459 | 0 | `███████████░░░░░░░░░` 57% |
+| `Wishlist.Functions` | 613 | 460 | 0 | `███████████░░░░░░░░░` 57% |
 | `Catalog.ConsoleApp` | 867 | 0 | 0 | `████████████████████` 100% |
 | `Ecom.MvcWebApp` | 606 | 0 | 46 | `████████████████████` 100% |
 | `Ecom.WebApiApp` | 470 | 0 | 9 | `████████████████████` 100% |
@@ -95,7 +95,7 @@ A further 55 lines are `dotnet new` template output, which neither I nor an AI w
 | `ProductCatalog.UnitTests` | 13 | 0 | 0 | `████████████████████` 100% |
 | `Behavioral` | 1 | 0 | 0 | `████████████████████` 100% |
 | `Structural` | 1 | 0 | 0 | `████████████████████` 100% |
-| **Application total** | **5570** | **773** | **55** | `██████████████████░░` **88%** |
+| **Application total** | **5570** | **774** | **55** | `██████████████████░░` **88%** |
 
 <details>
 <summary>How this is measured, and what is declared</summary>
@@ -598,6 +598,6 @@ _The ground I want to cover for my career in .NET._
 
 </details>
 
-<sub>Last updated 2026-12-02 08:50 UTC</sub>
+<sub>Last updated 2026-12-02 08:53 UTC</sub>
 
 <!-- JOURNEY:END -->

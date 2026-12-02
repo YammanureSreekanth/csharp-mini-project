@@ -125,7 +125,7 @@ public class TraceContextMiddlewareTests
     [Fact]
     public void Baggage_parsing_decodes_values_and_ignores_properties_and_junk()
     {
-        var b = W3C.ParseBaggage("a=1;p=q, b = two%2C2 ,=nokey, c");
+        var b = W3C.ParseBaggage("a=1;p=q, b = two%2C2 ,=nokey, =spaced, c");
         Assert.Equal("1", b["a"]);
         Assert.Equal("two,2", b["b"]);
         Assert.Equal(2, b.Count);

@@ -62,6 +62,7 @@ public static partial class W3C
             int eq = kv.IndexOf('=');
             if (eq <= 0) continue;
             string key = kv[..eq].Trim();
+            if (key.Length == 0) continue;
             string value;
             try { value = Uri.UnescapeDataString(kv[(eq + 1)..].Trim()); } catch (UriFormatException) { continue; }
             result.TryAdd(key, value);
