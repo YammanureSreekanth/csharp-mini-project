@@ -20,8 +20,8 @@ public abstract class HttpHandlerMiddleware<THandler>(THandler handler) : IFunct
     }
 }
 
-// Registered in Program.cs in this order: Cors -> CorrelationId -> ExceptionHandling -> ApiKey -> function.
+// Registered in Program.cs in this order: Cors -> TraceContext -> ExceptionHandling -> ApiKey -> function.
 public sealed class CorsMiddleware(CorsHandler h) : HttpHandlerMiddleware<CorsHandler>(h);
-public sealed class CorrelationIdMiddleware(CorrelationIdHandler h) : HttpHandlerMiddleware<CorrelationIdHandler>(h);
+public sealed class TraceContextMiddleware(TraceContextHandler h) : HttpHandlerMiddleware<TraceContextHandler>(h);
 public sealed class ExceptionHandlingMiddleware(ExceptionHandler h) : HttpHandlerMiddleware<ExceptionHandler>(h);
 public sealed class ApiKeyMiddleware(ApiKeyHandler h) : HttpHandlerMiddleware<ApiKeyHandler>(h);

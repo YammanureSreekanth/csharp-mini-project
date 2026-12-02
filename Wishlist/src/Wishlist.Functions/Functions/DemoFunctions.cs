@@ -22,7 +22,7 @@ public class DemoFunctions(IConfiguration configuration, ILogger<DemoFunctions> 
             info.Service,
             info.Env,
             info.Version,
-            correlationId = CorrelationIdHandler.Get(req.HttpContext),
+            traceId = TraceContextHandler.Get(req.HttpContext)?.TraceId,
             time = DateTimeOffset.UtcNow,
         });
     }

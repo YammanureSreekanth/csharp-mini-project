@@ -9,101 +9,126 @@ using Wishlist.Functions.Middleware;
 
 namespace Wishlist.Tests;
 
-public class CorrelationIdMiddlewareTests
+public class TraceContextMiddlewareTests
 {
-    private static (DefaultHttpContext ctx, MemoryStream body) NewContext()
+    private const string Trace = "4bf92f3577b34da6a3ce929d0e0e4736";
+    private const string Parent = "00f067aa0ba902b7";
+    private const string TraceParent = "00-" + Trace + "-" + Parent + "-01";
+
+    private static DefaultHttpContext NewContext(string? traceparent = null, string? baggage = null)
     {
         var ctx = new DefaultHttpContext();
-        var body = new MemoryStream();
-        ctx.Response.Body = body;
-        return (ctx, body);
+        ctx.Response.Body = new MemoryStream();
+        if (traceparent is not null) ctx.Request.Headers["traceparent"] = traceparent;
+        if (baggage is not null) ctx.Request.Headers["baggage"] = baggage;
+        return ctx;
+    }
+
+    private static TraceContextHandler Sut() => new(NullLogger<TraceContextHandler>.Instance);
+
+    [Fact]
+    public async Task Continues_a_valid_traceparent_with_a_new_span_and_echoes_the_trace_id()
+    {
+        var ctx = NewContext(TraceParent);
+
+        await Sut().HandleAsync(ctx, () => Task.CompletedTask);
+
+        var tc = TraceContextHandler.Get(ctx)!;
+        Assert.Equal(Trace, tc.TraceId);
+        Assert.Equal(Parent, tc.ParentSpanId);
+        Assert.Matches("^[0-9a-f]{16}$", tc.SpanId);
+        Assert.NotEqual(Parent, tc.SpanId);
+        Assert.Equal(Trace, ctx.Response.Headers["X-Correlation-Id"].ToString());
+        Assert.Equal($"00-{Trace}-{tc.SpanId}-01", ctx.Response.Headers["traceresponse"].ToString());
     }
 
     [Fact]
-    public async Task Generates_id_when_missing_and_echoes_it()
+    public async Task Starts_a_new_trace_when_traceparent_is_missing()
     {
-        var (ctx, _) = NewContext();
-        var sut = new CorrelationIdHandler(NullLogger<CorrelationIdHandler>.Instance);
+        var ctx = NewContext();
 
-        await sut.HandleAsync(ctx, () => Task.CompletedTask);
+        await Sut().HandleAsync(ctx, () => Task.CompletedTask);
 
-        string echoed = ctx.Response.Headers[CorrelationIdHandler.HeaderName].ToString();
-        Assert.True(Guid.TryParse(echoed, out _));
-        Assert.Equal(echoed, CorrelationIdHandler.Get(ctx));
-    }
-
-    [Fact]
-    public async Task Reuses_valid_incoming_id()
-    {
-        var (ctx, _) = NewContext();
-        ctx.Request.Headers[CorrelationIdHandler.HeaderName] = "abc-123";
-        var sut = new CorrelationIdHandler(NullLogger<CorrelationIdHandler>.Instance);
-
-        await sut.HandleAsync(ctx, () => Task.CompletedTask);
-
-        Assert.Equal("abc-123", ctx.Response.Headers[CorrelationIdHandler.HeaderName].ToString());
+        var tc = TraceContextHandler.Get(ctx)!;
+        Assert.Matches("^[0-9a-f]{32}$", tc.TraceId);
+        Assert.Null(tc.ParentSpanId);
     }
 
     [Theory]
-    [InlineData("bad id with spaces")]
-    [InlineData("inject\nfake-log-line")]
-    [InlineData("<script>")]
-    public async Task Replaces_unsafe_incoming_id(string incoming)
+    [InlineData("00-00000000000000000000000000000000-00f067aa0ba902b7-01")] // zero trace id
+    [InlineData("00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01")] // zero parent id
+    [InlineData("ff-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")] // forbidden version
+    [InlineData("00-4BF92F3577B34DA6A3CE929D0E0E4736-00f067aa0ba902b7-01")] // uppercase
+    [InlineData("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra")] // v00 has no extra fields
+    [InlineData("not a traceparent")]
+    public async Task Ignores_invalid_traceparent_and_starts_a_new_trace(string bad)
     {
-        var (ctx, _) = NewContext();
-        ctx.Request.Headers[CorrelationIdHandler.HeaderName] = incoming;
-        var sut = new CorrelationIdHandler(NullLogger<CorrelationIdHandler>.Instance);
+        var ctx = NewContext(bad);
 
-        await sut.HandleAsync(ctx, () => Task.CompletedTask);
+        await Sut().HandleAsync(ctx, () => Task.CompletedTask);
 
-        Assert.NotEqual(incoming, CorrelationIdHandler.Get(ctx));
-        Assert.True(Guid.TryParse(CorrelationIdHandler.Get(ctx), out _));
+        var tc = TraceContextHandler.Get(ctx)!;
+        Assert.NotEqual(Trace, tc.TraceId);
+        Assert.Null(tc.ParentSpanId);
     }
 
     [Fact]
-    public async Task Adds_correlation_id_to_logging_scope_for_downstream_logs()
+    public void Future_versions_may_carry_extra_fields()
     {
-        var (ctx, _) = NewContext();
-        ctx.Request.Headers[CorrelationIdHandler.HeaderName] = "scope-test-1";
-        var logger = new ScopeCapturingLogger<CorrelationIdHandler>();
-        var sut = new CorrelationIdHandler(logger);
-        object? scopeSeenByNext = null;
-
-        await sut.HandleAsync(ctx, () => { scopeSeenByNext = logger.CurrentScope; return Task.CompletedTask; });
-
-        var dict = Assert.IsAssignableFrom<IDictionary<string, object>>(scopeSeenByNext);
-        Assert.Equal("scope-test-1", dict["correlation_id"]);
-        Assert.Contains(logger.Messages, m => m.Contains("correlation_id=scope-test-1"));
-    }
-}
-
-public class CallPathAndUserScopeTests
-{
-    [Fact]
-    public void Known_call_path_and_valid_user_id_go_into_the_scope()
-    {
-        var ctx = new DefaultHttpContext();
-        ctx.Request.Headers[CorrelationIdHandler.CallPathHeader] = "BFF";
-        ctx.Request.Headers[CorrelationIdHandler.UserIdHeader] = "c2";
-
-        var scope = CorrelationIdHandler.ScopeFor(ctx, "corr-1");
-
-        Assert.Equal("corr-1", scope["correlation_id"]);
-        Assert.Equal("bff", scope["call_path"]);
-        Assert.Equal("c2", scope["user_id"]);
+        Assert.True(W3C.TryParseTraceParent($"01-{Trace}-{Parent}-01-somethingnew", out var t, out var p, out _));
+        Assert.Equal((Trace, Parent), (t, p));
     }
 
     [Fact]
-    public void Unknown_call_path_and_unsafe_user_id_are_not_trusted()
+    public async Task Puts_trace_ids_baggage_values_and_the_alias_in_the_logging_scope()
     {
-        var ctx = new DefaultHttpContext();
-        ctx.Request.Headers[CorrelationIdHandler.CallPathHeader] = "admin";
-        ctx.Request.Headers[CorrelationIdHandler.UserIdHeader] = "c2 <script>";
+        var ctx = NewContext(TraceParent, "user_id=c2, call_path=BFF;prop=1, other=x%20y");
+        var logger = new ScopeCapturingLogger<TraceContextHandler>();
+        IDictionary<string, object>? seen = null;
 
-        var scope = CorrelationIdHandler.ScopeFor(ctx, "corr-2");
+        await new TraceContextHandler(logger).HandleAsync(ctx, () => { seen = logger.CurrentScope as IDictionary<string, object>; return Task.CompletedTask; });
+
+        Assert.NotNull(seen);
+        Assert.Equal(Trace, seen!["trace_id"]);
+        Assert.Equal(Trace, seen["correlation_id"]);
+        Assert.Equal(Parent, seen["parent_span_id"]);
+        Assert.Equal(TraceContextHandler.Get(ctx)!.SpanId, seen["span_id"]);
+        Assert.Equal("bff", seen["call_path"]);
+        Assert.Equal("c2", seen["user_id"]);
+        Assert.Contains(logger.Messages, m => m.Contains($"trace_id={Trace}"));
+    }
+
+    [Fact]
+    public void Unsafe_baggage_values_are_not_trusted()
+    {
+        var ctx = NewContext(TraceParent, "user_id=c2%20%3Cscript%3E,call_path=admin");
+
+        var scope = TraceContextHandler.ScopeFor(ctx, TraceContextHandler.Resolve(ctx));
 
         Assert.Equal("unknown", scope["call_path"]);
         Assert.False(scope.ContainsKey("user_id"));
+    }
+
+    [Fact]
+    public void Legacy_custom_headers_still_work_when_baggage_is_absent()
+    {
+        var ctx = NewContext(TraceParent);
+        ctx.Request.Headers["X-Call-Path"] = "direct";
+        ctx.Request.Headers["X-User-Id"] = "c5";
+
+        var scope = TraceContextHandler.ScopeFor(ctx, TraceContextHandler.Resolve(ctx));
+
+        Assert.Equal("direct", scope["call_path"]);
+        Assert.Equal("c5", scope["user_id"]);
+    }
+
+    [Fact]
+    public void Baggage_parsing_decodes_values_and_ignores_properties_and_junk()
+    {
+        var b = W3C.ParseBaggage("a=1;p=q, b = two%2C2 ,=nokey, c");
+        Assert.Equal("1", b["a"]);
+        Assert.Equal("two,2", b["b"]);
+        Assert.Equal(2, b.Count);
     }
 }
 
@@ -155,7 +180,8 @@ public class ApiKeyMiddlewareTests
     public async Task Wrong_key_returns_problem_details_with_correlation_id()
     {
         var ctx = Ctx("POST", "/api/customer/c1/list", "nope");
-        ctx.Items[CorrelationIdHandler.ItemKey] = "corr-401";
+        ctx.Request.Headers["traceparent"] = "00-11111111111111111111111111111111-2222222222222222-01";
+        await new TraceContextHandler(NullLogger<TraceContextHandler>.Instance).HandleAsync(ctx, () => Task.CompletedTask);
 
         Assert.False(await Run(Sut(), ctx));
 
@@ -163,7 +189,7 @@ public class ApiKeyMiddlewareTests
         Assert.StartsWith("application/problem+json", ctx.Response.ContentType);
         ctx.Response.Body.Position = 0;
         using var doc = await JsonDocument.ParseAsync(ctx.Response.Body);
-        Assert.Equal("corr-401", doc.RootElement.GetProperty("correlationId").GetString());
+        Assert.Equal("11111111111111111111111111111111", doc.RootElement.GetProperty("traceId").GetString());
     }
 
     [Theory]
@@ -208,7 +234,8 @@ public class CorsMiddlewareTests
 
         Assert.False(called);
         Assert.Equal(204, ctx.Response.StatusCode);
-        Assert.Contains("X-Correlation-Id", ctx.Response.Headers.AccessControlAllowHeaders.ToString());
+        Assert.Contains("traceparent", ctx.Response.Headers.AccessControlAllowHeaders.ToString());
+        Assert.Contains("baggage", ctx.Response.Headers.AccessControlAllowHeaders.ToString());
     }
 
     [Fact]
@@ -221,7 +248,7 @@ public class CorsMiddlewareTests
         await Sut("http://localhost:3000").HandleAsync(ctx, () => Task.CompletedTask);
 
         Assert.Equal("http://localhost:3000", ctx.Response.Headers.AccessControlAllowOrigin.ToString());
-        Assert.Equal("X-Correlation-Id", ctx.Response.Headers.AccessControlExposeHeaders.ToString());
+        Assert.Equal("X-Correlation-Id, traceresponse", ctx.Response.Headers.AccessControlExposeHeaders.ToString());
     }
 
     [Fact]
@@ -242,26 +269,27 @@ public class CorsMiddlewareTests
 public class PipelineTests
 {
     [Fact]
-    public async Task Unhandled_exception_becomes_problem_details_carrying_the_request_correlation_id()
+    public async Task Unhandled_exception_becomes_problem_details_carrying_the_trace_id()
     {
         var env = new Mock<IHostEnvironment>();
         env.SetupGet(e => e.EnvironmentName).Returns("Production");
-        var correlation = new CorrelationIdHandler(NullLogger<CorrelationIdHandler>.Instance);
+        var correlation = new TraceContextHandler(NullLogger<TraceContextHandler>.Instance);
         var errors = new ExceptionHandler(NullLogger<ExceptionHandler>.Instance, env.Object);
 
         var ctx = new DefaultHttpContext();
         ctx.Request.Method = "GET";
         ctx.Request.Path = "/api/fail";
-        ctx.Request.Headers[CorrelationIdHandler.HeaderName] = "corr-500";
+        ctx.Request.Headers["traceparent"] = "00-55555555555555555555555555555555-6666666666666666-01";
         ctx.Response.Body = new MemoryStream();
 
         await correlation.HandleAsync(ctx, () => errors.HandleAsync(ctx, () => throw new InvalidOperationException("secret detail")));
 
         Assert.Equal(500, ctx.Response.StatusCode);
-        Assert.Equal("corr-500", ctx.Response.Headers[CorrelationIdHandler.HeaderName].ToString());
+        Assert.Equal("55555555555555555555555555555555", ctx.Response.Headers["X-Correlation-Id"].ToString());
         ctx.Response.Body.Position = 0;
         using var doc = await JsonDocument.ParseAsync(ctx.Response.Body);
-        Assert.Equal("corr-500", doc.RootElement.GetProperty("correlationId").GetString());
+        Assert.Equal("55555555555555555555555555555555", doc.RootElement.GetProperty("traceId").GetString());
+        Assert.Equal("55555555555555555555555555555555", doc.RootElement.GetProperty("correlationId").GetString());
         Assert.DoesNotContain("secret detail", doc.RootElement.GetProperty("detail").GetString());
     }
 }
