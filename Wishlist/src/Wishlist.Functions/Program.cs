@@ -15,10 +15,10 @@ using Microsoft.Azure.Functions.Worker.Extensions.OpenApi.Extensions;
 IHost? host = new HostBuilder()
     .ConfigureFunctionsWebApplication(worker =>
     {
-        // Order matters: CORS answers preflights first; correlation id must exist before anything logs;
-        // the exception handler sits inside the correlation scope so error logs carry correlation_id.
+        // Order matters: CORS answers preflights first; the W3C trace context must exist before anything logs;
+        // the exception handler sits inside the trace scope so error logs carry trace_id.
         worker.UseMiddleware<CorsMiddleware>();
-        worker.UseMiddleware<CorrelationIdMiddleware>();
+        worker.UseMiddleware<TraceContextMiddleware>();
         worker.UseMiddleware<ExceptionHandlingMiddleware>();
         worker.UseMiddleware<ApiKeyMiddleware>();
     })
@@ -31,7 +31,7 @@ IHost? host = new HostBuilder()
         services.Configure<ApiKeyOptions>(context.Configuration.GetSection(ApiKeyOptions.Section));
         services.Configure<CorsOptions>(context.Configuration.GetSection(CorsOptions.Section));
         services.AddSingleton<CorsHandler>();
-        services.AddSingleton<CorrelationIdHandler>();
+        services.AddSingleton<TraceContextHandler>();
         services.AddSingleton<ExceptionHandler>();
         services.AddSingleton<ApiKeyHandler>();
 
