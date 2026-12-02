@@ -36,7 +36,8 @@ public class SerilogSetupTests
 
             var ctx = new DefaultHttpContext();
             ctx.Request.Headers["traceparent"] = "00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01";
-            ctx.Request.Headers["baggage"] = "user_id=c5,call_path=direct";
+            ctx.Request.Headers["baggage"] = "user_id=c5";
+            ctx.Request.Headers.Origin = "https://vercel-dotnet-datadog-demo.vercel.app";
             await handler.HandleAsync(ctx, () => { downstream.LogInformation("inside function"); return Task.CompletedTask; });
         }
         finally

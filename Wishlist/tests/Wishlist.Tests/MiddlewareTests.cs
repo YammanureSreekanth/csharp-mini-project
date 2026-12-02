@@ -99,6 +99,47 @@ public class TraceContextMiddlewareTests
     }
 
     [Fact]
+    public void Origin_header_means_direct_even_when_baggage_says_otherwise()
+    {
+        var ctx = NewContext(TraceParent, "user_id=c2,call_path=bff");
+        ctx.Request.Headers.Origin = "https://vercel-dotnet-datadog-demo.vercel.app";
+
+        var scope = TraceContextHandler.ScopeFor(ctx, TraceContextHandler.Resolve(ctx));
+
+        Assert.Equal("direct", scope["call_path"]);
+        Assert.Equal("origin", scope["call_path_source"]);
+        Assert.Equal("https://vercel-dotnet-datadog-demo.vercel.app", scope["http_origin"]);
+    }
+
+    [Theory]
+    [InlineData("call_path=bff", "bff", "baggage")]
+    [InlineData("call_path=server", "server", "baggage")]
+    [InlineData("call_path=direct", "unknown", "baggage-without-origin")] // a "direct" claim without a browser Origin
+    [InlineData("user_id=c2", "unknown", "none")]
+    public void Without_origin_the_path_comes_from_baggage(string baggage, string expected, string source)
+    {
+        var ctx = NewContext(TraceParent, baggage);
+
+        var scope = TraceContextHandler.ScopeFor(ctx, TraceContextHandler.Resolve(ctx));
+
+        Assert.Equal(expected, scope["call_path"]);
+        Assert.Equal(source, scope["call_path_source"]);
+        Assert.False(scope.ContainsKey("http_origin"));
+    }
+
+    [Fact]
+    public void Odd_origin_values_still_mean_direct_but_are_not_logged()
+    {
+        var ctx = NewContext(TraceParent);
+        ctx.Request.Headers.Origin = "null";
+
+        var scope = TraceContextHandler.ScopeFor(ctx, TraceContextHandler.Resolve(ctx));
+
+        Assert.Equal("direct", scope["call_path"]);
+        Assert.False(scope.ContainsKey("http_origin"));
+    }
+
+    [Fact]
     public void Unsafe_baggage_values_are_not_trusted()
     {
         var ctx = NewContext(TraceParent, "user_id=c2%20%3Cscript%3E,call_path=admin");
@@ -113,12 +154,12 @@ public class TraceContextMiddlewareTests
     public void Legacy_custom_headers_still_work_when_baggage_is_absent()
     {
         var ctx = NewContext(TraceParent);
-        ctx.Request.Headers["X-Call-Path"] = "direct";
+        ctx.Request.Headers["X-Call-Path"] = "server";
         ctx.Request.Headers["X-User-Id"] = "c5";
 
         var scope = TraceContextHandler.ScopeFor(ctx, TraceContextHandler.Resolve(ctx));
 
-        Assert.Equal("direct", scope["call_path"]);
+        Assert.Equal("server", scope["call_path"]);
         Assert.Equal("c5", scope["user_id"]);
     }
 
