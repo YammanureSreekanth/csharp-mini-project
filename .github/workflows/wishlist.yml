@@ -46,7 +46,8 @@ jobs:
           API_KEY: ${{ secrets.WISHLIST_API_KEY }}
           DD_API_KEY: ${{ secrets.DATADOG_API_KEY }}
           CORS: ${{ vars.CORS_ALLOWED_ORIGINS || 'http://localhost:3000' }}
-          DD_DIRECT: ${{ vars.DATADOG_DIRECT_LOGS || 'true' }}
+          DD_DIRECT: ${{ vars.DATADOG_DIRECT_LOGS || 'false' }}  # old Serilog sink; logs now go via OpenTelemetry (OTLP)
+          OTLP_EXPORT: ${{ vars.DATADOG_OTLP_EXPORT || 'true' }}  # traces + logs to Datadog APM via OpenTelemetry
           DD_SITE: ${{ vars.DATADOG_SITE || 'datadoghq.eu' }}
         run: |
           set -euo pipefail
@@ -54,12 +55,27 @@ jobs:
           settings=(
             "Observability__Service=wishlist-api"
             "Observability__Environment=dev"
-            "ApiKey__AnonymousGetPrefixes=/api/customers/,/api/list/,/api/swagger,/api/openapi"
+            "ApiKey__AnonymousGetPrefixes=/api/customers/,/api/list/,/api/swagger,/api/openapi,/api/debug/"
             "Cors__AllowedOrigins=$CORS"
             "Datadog__DirectLogs__Enabled=$DD_DIRECT"
             "Datadog__Site=$DD_SITE"
             "Demo__EnableFailEndpoint=true"
+            "Demo__EnableDebugEndpoints=true"
           )
+          # OpenTelemetry -> Datadog direct OTLP intake (no Agent): standard OTEL_* variables only.
+          if [ "$OTLP_EXPORT" = "true" ] && [ -n "$DD_API_KEY" ]; then
+            SUB=$(az account show --query id -o tsv)
+            settings+=(
+              "OTEL_SERVICE_NAME=wishlist-api"
+              "OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf"
+              "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://otlp.$DD_SITE/v1/traces"
+              "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=https://otlp.$DD_SITE/v1/logs"
+              "OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=$DD_API_KEY,dd-otlp-source=serverless,compute_stats=true"
+              "OTEL_RESOURCE_ATTRIBUTES=deployment.environment=dev,deployment.environment.name=dev,cloud.provider=azure,cloud.platform=azure.functions,cloud.resource_id=/subscriptions/$SUB/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP"
+            )
+          else
+            echo "::notice::OTLP export off (DATADOG_OTLP_EXPORT=false or no DATADOG_API_KEY)"
+          fi
           if [ -n "$API_KEY" ]; then settings+=("ApiKey__Value=$API_KEY")
           else echo "::warning::WISHLIST_API_KEY secret is empty: the API will reject all writes (fails closed)"; fi
           if [ -n "$DD_API_KEY" ]; then settings+=("Datadog__ApiKey=$DD_API_KEY")

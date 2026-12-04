@@ -17,15 +17,15 @@ public sealed class CorsOptions
 }
 
 /// <summary>
-/// In-app CORS for the browser's direct path. It adds Access-Control-Expose-Headers so the browser can read
-/// X-Correlation-Id, which the Azure platform CORS setting cannot do.
+/// In-app CORS for the browser's direct path: allows the W3C trace headers (traceparent, tracestate, baggage) that
+/// Datadog RUM adds, and exposes traceresponse so the browser can read the trace id.
 /// In Azure the Functions host answers preflight (OPTIONS) requests itself before the worker runs, so the platform
 /// CORS list must contain the same exact origins (the wishlist workflow sets it). Locally, func start lets
 /// preflights through to this handler.
 /// </summary>
 public sealed class CorsHandler(IOptions<CorsOptions> options) : IHttpHandler
 {
-    private const string AllowedHeaders = "Content-Type, X-Api-Key, traceparent, tracestate, baggage, X-Correlation-Id, X-Call-Path, X-User-Id";
+    private const string AllowedHeaders = "Content-Type, X-Api-Key, traceparent, tracestate, baggage";
     private const string AllowedMethods = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 
     public async Task HandleAsync(HttpContext context, Func<Task> next)
@@ -37,7 +37,7 @@ public sealed class CorsHandler(IOptions<CorsOptions> options) : IHttpHandler
         {
             var h = context.Response.Headers;
             h.AccessControlAllowOrigin = origin;
-            h.AccessControlExposeHeaders = $"{TraceContextHandler.CorrelationHeader}, {W3C.TraceResponseHeader}";
+            h.AccessControlExposeHeaders = TraceResponseHandler.HeaderName;
             h.Vary = "Origin";
         }
 

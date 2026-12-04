@@ -22,7 +22,7 @@ public class DemoFunctions(IConfiguration configuration, ILogger<DemoFunctions> 
             info.Service,
             info.Env,
             info.Version,
-            traceId = TraceContextHandler.Get(req.HttpContext)?.TraceId,
+            traceId = TraceResponseHandler.TraceId(),
             time = DateTimeOffset.UtcNow,
         });
     }
@@ -36,6 +36,39 @@ public class DemoFunctions(IConfiguration configuration, ILogger<DemoFunctions> 
 
         logger.LogWarning("About to throw a deliberate demo exception");
         throw new InvalidOperationException("Deliberate failure from GET /api/fail (demo).");
+    }
+
+    /// <summary>
+    /// Demo-only: shows the trace headers exactly as this API received them, plus the span OpenTelemetry created for
+    /// this request. Used by the web app's "How it works" page. Disabled unless Demo:EnableDebugEndpoints=true.
+    /// Never returns the API key, only whether one was sent.
+    /// </summary>
+    [Function("DebugHeaders")]
+    public IActionResult DebugHeaders([HttpTrigger(AuthorizationLevel.Anonymous, "GET", Route = "debug/headers")] HttpRequest req)
+    {
+        if (!configuration.GetValue("Demo:EnableDebugEndpoints", false)) return new NotFoundResult();
+        string H(string name) => req.Headers[name].ToString();
+        var activity = System.Diagnostics.Activity.Current;
+        return new OkObjectResult(new
+        {
+            hop = "Wishlist API (Azure Functions, Linux)",
+            received = new
+            {
+                traceparent = H("traceparent"),
+                tracestate = H("tracestate"),
+                baggage = H("baggage"),
+                origin = H("Origin"),
+                apiKeySent = !string.IsNullOrEmpty(H("X-Api-Key")),
+                userAgent = H("User-Agent").Length > 80 ? H("User-Agent")[..80] + "…" : H("User-Agent"),
+            },
+            openTelemetry = new
+            {
+                traceId = activity?.TraceId.ToHexString(),
+                spanId = activity?.SpanId.ToHexString(),
+                parentSpanId = activity?.ParentSpanId.ToHexString(),
+                activityName = activity?.DisplayName,
+            },
+        });
     }
 
     /// <summary>
