@@ -4,6 +4,10 @@ using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using OpenTelemetry;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Serilog;
 using Wishlist.Functions.Interfaces;
 using Wishlist.Functions.Middleware;
@@ -15,10 +19,10 @@ using Microsoft.Azure.Functions.Worker.Extensions.OpenApi.Extensions;
 IHost? host = new HostBuilder()
     .ConfigureFunctionsWebApplication(worker =>
     {
-        // Order matters: CORS answers preflights first; the W3C trace context must exist before anything logs;
-        // the exception handler sits inside the trace scope so error logs carry trace_id.
+        // Order matters: CORS answers preflights first; traceresponse is set before anything can fail;
+        // the exception handler wraps the API key check and the function.
         worker.UseMiddleware<CorsMiddleware>();
-        worker.UseMiddleware<TraceContextMiddleware>();
+        worker.UseMiddleware<TraceResponseMiddleware>();
         worker.UseMiddleware<ExceptionHandlingMiddleware>();
         worker.UseMiddleware<ApiKeyMiddleware>();
     })
@@ -31,18 +35,38 @@ IHost? host = new HostBuilder()
         services.Configure<ApiKeyOptions>(context.Configuration.GetSection(ApiKeyOptions.Section));
         services.Configure<CorsOptions>(context.Configuration.GetSection(CorsOptions.Section));
         services.AddSingleton<CorsHandler>();
-        services.AddSingleton<TraceContextHandler>();
+        services.AddSingleton<TraceResponseHandler>();
         services.AddSingleton<ExceptionHandler>();
         services.AddSingleton<ApiKeyHandler>();
 
-        // Serilog is ADDED next to the existing providers (Functions host / App Insights keep working).
+        // Serilog writes JSON to the console (local runs); its Datadog sink stays off when OTLP export is on.
         services.AddLogging(lb => lb.AddSerilog(SerilogSetup.Create(context.Configuration), dispose: true));
 
-        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
+        // OpenTelemetry (industry standard): W3C traceparent/baggage are read and written by the SDK, spans are
+        // created for each invocation, outgoing HttpClient calls and SQL queries, and ILogger logs carry the
+        // trace/span ids. Where the data goes is configuration only:
+        //   - OTEL_EXPORTER_OTLP_* settings -> any OTLP backend (Datadog: https://otlp.datadoghq.eu/v1/traces|logs)
+        //   - APPLICATIONINSIGHTS_CONNECTION_STRING -> Azure Monitor / App Insights
+        bool otlp = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"));
+        bool appInsights = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING"));
+        if (otlp || appInsights)
         {
-            services.AddOpenTelemetry()
+            ObservabilityInfo info = SerilogSetup.Info(context.Configuration);
+            IOpenTelemetryBuilder otel = services.AddOpenTelemetry()
                 .UseFunctionsWorkerDefaults()
-                .UseAzureMonitorExporter();
+                .ConfigureResource(r => r.AddService(
+                    serviceName: Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME") ?? info.Service,
+                    serviceVersion: info.Version))
+                .WithTracing(t =>
+                {
+                    t.AddHttpClientInstrumentation();
+                    t.AddSqlClientInstrumentation();
+                    if (otlp) t.AddOtlpExporter();
+                })
+                .WithLogging(
+                    l => { if (otlp) l.AddOtlpExporter(); },
+                    o => { o.IncludeFormattedMessage = true; o.IncludeScopes = true; });
+            if (appInsights) otel.UseAzureMonitorExporter();
         }
     })
     .Build();

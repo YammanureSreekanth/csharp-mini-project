@@ -38,11 +38,7 @@ public static class ProblemResults
             Instance = context.Request.Path.Value,
             Type = $"https://httpstatuses.io/{status}",
         };
-        if (TraceContextHandler.Get(context) is { } tc)
-        {
-            problem.Extensions["traceId"] = tc.TraceId;
-            problem.Extensions["correlationId"] = tc.TraceId;
-        }
+        if (TraceResponseHandler.TraceId() is { } traceId) problem.Extensions["traceId"] = traceId;
 
         context.Response.StatusCode = status;
         return context.Response.WriteAsJsonAsync(problem, (System.Text.Json.JsonSerializerOptions?)null, "application/problem+json");

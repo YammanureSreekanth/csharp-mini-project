@@ -12,9 +12,9 @@ public sealed record ObservabilityInfo(string Service, string Env, string Versio
 
 public static class SerilogSetup
 {
-    // Flat JSON so Datadog sees top-level attributes (@correlation_id, status, error.stack) instead of @Properties.*.
+    // Flat JSON with top-level attributes; trace_id/span_id come from the current OpenTelemetry Activity (@tr/@sp).
     private const string JsonTemplate =
-        "{ {timestamp: @t, status: @l, message: @m, logger: SourceContext, error: if IsDefined(@x) then {kind: TypeOf(@x), stack: @x} else undefined(), ..@p} }";
+        "{ {timestamp: @t, status: @l, message: @m, logger: SourceContext, trace_id: @tr, span_id: @sp, error: if IsDefined(@x) then {kind: TypeOf(@x), stack: @x} else undefined(), ..@p} }";
 
     public static ObservabilityInfo Info(IConfiguration cfg) => new(
         cfg["Observability:Service"] ?? "wishlist-api",

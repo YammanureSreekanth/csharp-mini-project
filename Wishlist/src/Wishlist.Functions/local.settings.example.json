@@ -10,7 +10,7 @@
     "Observability__Environment": "local",
 
     "ApiKey__Value": "local-dev-key-change-me",
-    "ApiKey__AnonymousGetPrefixes": "/api/customers/,/api/list/,/api/swagger,/api/openapi",
+    "ApiKey__AnonymousGetPrefixes": "/api/customers/,/api/list/,/api/swagger,/api/openapi,/api/debug/",
 
     "Cors__AllowedOrigins": "http://localhost:3000",
 
@@ -18,6 +18,13 @@
     "Datadog__Site": "datadoghq.eu",
     "Datadog__ApiKey": "",
 
-    "Demo__EnableFailEndpoint": "true"
+    "Demo__EnableFailEndpoint": "true",
+    "Demo__EnableDebugEndpoints": "true",
+
+    "OTEL_SERVICE_NAME": "wishlist-api",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT": "",
+    "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT": "",
+    "OTEL_EXPORTER_OTLP_HEADERS": "dd-api-key=<your Datadog API key>,dd-otlp-source=serverless,compute_stats=true"
   }
 }
